@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lex Suite AI</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='system-ui' font-weight='700' font-size='18' fill='%23f59e0b'%3EL%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-card: #0f0f0f;
+            --bg-card-hover: #141414;
+            --border: #262626;
+            --border-hover: #404040;
+            --text: #fafafa;
+            --text-muted: #a3a3a3;
+            --text-dim: #737373;
+            --accent: #f59e0b;
+            --accent-hover: #fbbf24;
+            --accent-bg: rgba(245, 158, 11, 0.1);
+            --accent-border: rgba(245, 158, 11, 0.2);
+            --radius: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.25rem;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 40px rgba(245, 158, 11, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--accent);
+        }
+
+        .logo-text {
+            font-size: 1.125rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .logo-text span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--border-hover);
+            color: var(--text);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #0a0a0a;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-card);
+            color: var(--text);
+        }
+
+        .btn-lg {
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            border-radius: var(--radius-lg);
+        }
+
+        .btn-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Mobile menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 1.5rem 4rem;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse 80% 50% at 50% -20%, rgba(245, 158, 11, 0.15), transparent),
+                radial-gradient(ellipse 60% 40% at 50% 100%, rgba(245, 158, 11, 0.08), transparent);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title .accent {
+            color: var(--accent);
+            display: block;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+        }
+
+        /* Features Section */
+        .features {
+            padding: 6rem 1.5rem;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4rem;
+        }
+
+        .section-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .section-title .accent {
+            color: var(--accent);
+        }
+
+        .section-desc {
+            font-size: 1.125rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            background: var(--accent-bg);
+            border: 1px solid var(--accent-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: var(--accent);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-desc {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        /* Modules Section */
+        .modules {
+            padding: 6rem 1.5rem;
+            position: relative;
+        }
+
+        .modules-showcase {
+            max-width: 1100px;
+            margin: 0 auto 4rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modules-showcase::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+        }
+
+        .showcase-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .showcase-dots {
+            display: flex;
+            gap: 0.5rem;
+            position: absolute;
+            left: 2rem;
+            top: 2rem;
+        }
+
+        .showcase-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .showcase-dot:first-child {
+            background: #ef4444;
+        }
+        .showcase-dot:nth-child(2) {
+            background: #f59e0b;
+        }
+        .showcase-dot:nth-child(3) {
+            background: #22c55e;
+        }
+
+        .jurisdiction-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            color: var(--text-muted);
+        }
+
+        .module-tabs {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .module-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 0.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .module-tab:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+        }
+
+        .module-tab.active {
+            border-color: var(--accent);
+            background: var(--accent-bg);
+        }
+
+        .module-tab-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .module-tab-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .module-preview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .preview-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            min-height: 120px;
+        }
+
+        .preview-placeholder {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+        }
+
+        .preview-placeholder:nth-child(2) {
+            width: 70%;
+        }
+        .preview-placeholder:nth-child(3) {
+            width: 50%;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 1.75rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--card-accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .module-card:hover::before {
+            opacity: 1;
+        }
+
+        .module-card:hover {
+            border-color: var(--card-accent);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), var(--card-glow);
+        }
+
+        .module-card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            font-size: 1.25rem;
+        }
+
+        .module-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        .module-card-desc {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Module colors */
+        .module-research { --card-accent: rgba(245, 158, 11, 0.3); --card-glow: 0 0 20px rgba(245, 158, 11, 0.1); }
+        .module-research .module-card-icon { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .module-research:hover { border-color: rgba(245, 158, 11, 0.3); }
+
+        .module-analyst { --card-accent: rgba(59, 130, 246, 0.3); --card-glow: 0 0 20px rgba(59, 130, 246, 0.1); }
+        .module-analyst .module-card-icon { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .module-analyst:hover { border-color: rgba(59, 130, 246, 0.3); }
+
+        .module-draft { --card-accent: rgba(16, 185, 129, 0.3); --card-glow: 0 0 20px rgba(16, 185, 129, 0.1); }
+        .module-draft .module-card-icon { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #34d399; }
+        .module-draft:hover { border-color: rgba(16, 185, 129, 0.3); }
+
+        .module-argument { --card-accent: rgba(168, 85, 247, 0.3); --card-glow: 0 0 20px rgba(168, 85, 247, 0.1); }
+        .module-argument .module-card-icon { background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.2); color: #c084fc; }
+        .module-argument:hover { border-color: rgba(168, 85, 247, 0.3); }
+
+        .module-negotiate { --card-accent: rgba(244, 63, 94, 0.3); --card-glow: 0 0 20px rgba(244, 63, 94, 0.1); }
+        .module-negotiate .module-card-icon { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); color: #fb7185; }
+        .module-negotiate:hover { border-color: rgba(244, 63, 94, 0.3); }
+
+        .module-compliance { --card-accent: rgba(6, 182, 212, 0.3); --card-glow: 0 0 20px rgba(6, 182, 212, 0.1); }
+        .module-compliance .module-card-icon { background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.2); color: #22d3ee; }
+        .module-compliance:hover { border-color: rgba(6, 182, 212, 0.3); }
+
+        .module-guard { --card-accent: rgba(249, 115, 22, 0.3); --card-glow: 0 0 20px rgba(249, 115, 22, 0.1); }
+        .module-guard .module-card-icon { background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.2); color: #fb923c; }
+        .module-guard:hover { border-color: rgba(249, 115, 22, 0.3); }
+
+        /* Values Section */
+        .values {
+            padding: 4rem 1.5rem;
+            position: relative;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .value-item {
+            padding: 1rem;
+        }
+
+        .value-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .value-desc {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        /* Pricing Section */
+        .pricing {
+            padding: 6rem 1.5rem;
+            position: relative;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .pricing-card.popular {
+            border-color: var(--accent);
+            background: linear-gradient(180deg, var(--bg-card) 0%, rgba(245, 158, 11, 0.05) 100%);
+        }
+
+        .pricing-card.popular::before {
+            content: 'Nejoblíbenější';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: #0a0a0a;
+            padding: 0.25rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .pricing-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .pricing-desc {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+            margin-bottom: 1.5rem;
+            min-height: 2.5rem;
+        }
+
+        .pricing-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+        }
+
+        .pricing-price .currency {
+            font-size: 1.5rem;
+        }
+
+        .pricing-price .period {
+            font-size: 0.875rem;
+            font-weight: 400;
+            color: var(--text-dim);
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin-bottom: 2rem;
+            space-y: 0.75rem;
+        }
+
+        .pricing-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .pricing-features li::before {
+            content: '✓';
+            color: var(--accent);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .pricing-card .btn {
+            width: 100%;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem 1.5rem;
+            text-align: center;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+            color: var(--text-dim);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .module-tabs {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            .mobile-menu-btn {
+                display: block;
+            }
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            .hero-actions .btn {
+                width: 100%;
+                max-width: 280px;
+            }
+            .module-tabs {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .module-preview {
+                grid-template-columns: 1fr;
+            }
+            .values-grid {
+                grid-template-columns: 1fr;
+            }
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .module-tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">L</div>
+                <div class="logo-text">Lex <span>Suite</span> AI</div>
+            </a>
+            <div class="nav-links">
+                <a href="#hero" class="nav-link">Domov</a>
+                <a href="#pricing" class="nav-link">Ceny</a>
+                <a href="#" class="nav-link">Blog</a>
+                <a href="#" class="nav-link">Často kladené otázky</a>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" aria-label="Toggle theme">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+                <a href="#" class="btn btn-primary">
+                    Přejít do pracovního prostoru
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+            <button class="mobile-menu-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1 class="hero-title animate-in">
+                Postaveno pro<br><span class="accent">Advokáti</span>
+            </h1>
+            <p class="hero-subtitle animate-in delay-1">
+                Právní inteligence s ohledem na jurisdikci pro výzkum, tvorbu textů a analýzy. Precizně vytvořená pro profesionální právní praxi ve Spojeném království.
+            </p>
+            <div class="hero-actions animate-in delay-2">
+                <a href="#" class="btn btn-primary btn-lg">
+                    Přejít do pracovního prostoru
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="hero-badges animate-in delay-3">
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    Odpovědi vázané na jurisdikci
+                </div>
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    Výzkum podložený citacemi
+                </div>
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    Profesionální kreslení
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features / Stats Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <div class="section-label">Proč si právníci vybírají LexSuite</div>
+            <h2 class="section-title">
+                Trávit méně času hledáním. <span class="accent">Více času poradenstvím.</span>
+            </h2>
+            <p class="section-desc">
+                S LexSuite získáváte každý týden zpět hodiny – což vám umožňuje přijímat více klientů, poskytovat rychlejší poradenství a rozvíjet vaši praxi.
+            </p>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card animate-in">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <div class="stat-value">30+ hodin</div>
+                <div class="stat-label">Ušetřeno za týden</div>
+                <div class="stat-desc">na výzkum, tvorbu návrhů a revizi</div>
+            </div>
+            <div class="stat-card animate-in delay-1">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <div class="stat-value">3× Více</div>
+                <div class="stat-label">Kapacita klienta</div>
+                <div class="stat-desc">zvládněte více záležitostí s ušetřeným časem</div>
+            </div>
+            <div class="stat-card animate-in delay-2">
+                <div class="stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+                        <polyline points="17 6 23 6 23 12"/>
+                    </svg>
+                </div>
+                <div class="stat-value">Vyšší</div>
+                <div class="stat-label">Potenciál příjmů</div>
+                <div class="stat-desc">více klientů, více fakturovatelných výstupů</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Section -->
+    <section class="modules" id="modules">
+        <div class="section-header">
+            <h2 class="section-title">
+                Vaše právní <span class="accent">velitelské centrum</span>
+            </h2>
+            <p class="section-desc">
+                Sedm specializovaných modulů navržených pro požadavky profesionální právní praxe. Každý je vázán na vaši jurisdikci. Každý je vytvořen s ohledem na přesnost.
+            </p>
+        </div>
+
+        <!-- Module Showcase -->
+        <div class="modules-showcase">
+            <div class="showcase-dots">
+                <div class="showcase-dot"></div>
+                <div class="showcase-dot"></div>
+                <div class="showcase-dot"></div>
+            </div>
+            <div class="showcase-header">
+                <div class="jurisdiction-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Jurisdikce Anglie a Walesu
+                </div>
+            </div>
+            <div class="module-tabs">
+                <div class="module-tab active">
+                    <div class="module-tab-icon" style="color: #fbbf24;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexResearch</div>
+                </div>
+                <div class="module-tab">
+                    <div class="module-tab-icon" style="color: #60a5fa;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexAnalyst</div>
+                </div>
+                <div class="module-tab">
+                    <div class="module-tab-icon" style="color: #34d399;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexDraft</div>
+                </div>
+                <div class="module-tab">
+                    <div class="module-tab-icon" style="color: #c084fc;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexArgument</div>
+                </div>
+                <div class="module-tab">
+                    <div class="module-tab-icon" style="color: #fb7185;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexNegotiate</div>
+                </div>
+                <div class="module-tab">
+                    <div class="module-tab-icon" style="color: #22d3ee;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexCompliance</div>
+                </div>
+                <div class="module-tab">
+                    <div class="module-tab-icon" style="color: #fb923c;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <div class="module-tab-name">LexGuard</div>
+                </div>
+            </div>
+            <div class="module-preview">
+                <div class="preview-card">
+                    <div class="preview-placeholder" style="width: 60%;"></div>
+                    <div class="preview-placeholder"></div>
+                    <div class="preview-placeholder"></div>
+                    <div class="preview-placeholder" style="width: 40%;"></div>
+                </div>
+                <div class="preview-card">
+                    <div class="preview-placeholder" style="width: 80%;"></div>
+                    <div class="preview-placeholder"></div>
+                    <div class="preview-placeholder" style="width: 60%;"></div>
+                </div>
+                <div class="preview-card">
+                    <div class="preview-placeholder" style="width: 50%;"></div>
+                    <div class="preview-placeholder"></div>
+                    <div class="preview-placeholder" style="width: 70%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Module Cards -->
+        <div class="modules-grid">
+            <div class="module-card module-research animate-in">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexResearch</h3>
+                <p class="module-card-desc">Provádějte komplexní právní výzkum s analýzou zákonů, judikatury a sekundárních zdrojů s využitím umělé inteligence. Všechny citace jsou specifické pro danou jurisdikci a ověřené.</p>
+            </div>
+            <div class="module-card module-analyst animate-in delay-1">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexAnalyst</h3>
+                <p class="module-card-desc">Přesně kontrolovat a analyzovat právní dokumenty. Identifikovat rizika, nesrovnalosti a oblasti vyžadující pozornost napříč smlouvami, podáními a regulačními dokumenty.</p>
+            </div>
+            <div class="module-card module-draft animate-in delay-2">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexDraft</h3>
+                <p class="module-card-desc">Vytvářejte právní dokumenty s ohledem na kontext dané věci. Vytvářejte smlouvy, stanoviska a korespondenci v souladu s vaší jurisdikcí a preferencemi v oblasti psaní.</p>
+            </div>
+            <div class="module-card module-argument animate-in">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexArgument</h3>
+                <p class="module-card-desc">Rozvíjejte právní argumenty a strategii případu s podporou strukturovaného uvažování. Analyzovat silné a slabé stránky a precedenční zdroje pro soudní spory a poradenskou práci.</p>
+            </div>
+            <div class="module-card module-negotiate animate-in delay-1">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexNegotiate</h3>
+                <p class="module-card-desc">Porovnejte verze smluv a vyjednávejte podmínky s analýzou na úrovni jednotlivých ustanovení. Identifikujte odchylky od standardních pozic a posuďte obchodní důsledky.</p>
+            </div>
+            <div class="module-card module-compliance animate-in delay-2">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexCompliance</h3>
+                <p class="module-card-desc">Provádět posouzení souladu s předpisy specifická pro danou jurisdikci napříč regulačními rámci. Monitorovat povinnosti a identifikovat expozici napříč oblastmi praxe.</p>
+            </div>
+            <div class="module-card module-guard animate-in">
+                <div class="module-card-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </div>
+                <h3 class="module-card-title">LexGuard</h3>
+                <p class="module-card-desc">Zachovat transparentnost a kontrolu nad výstupy s podporou umělé inteligence. Plné sledování atribuce, hodnocení spolehlivosti a profesionální záruky pro zodpovědné legální používání umělé inteligence.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Values Section -->
+    <section class="values">
+        <div class="values-grid">
+            <div class="value-item">
+                <div class="value-title">Okamžitý</div>
+                <div class="value-desc">Okamžité výsledky bez zpoždění</div>
+            </div>
+            <div class="value-item">
+                <div class="value-title">Přesný</div>
+                <div class="value-desc">Přesnost ověřená odborníky</div>
+            </div>
+            <div class="value-item">
+                <div class="value-title">Kontrolované</div>
+                <div class="value-desc">Plná kontrola nad výstupy</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section class="pricing" id="pricing">
+        <div class="section-header">
+            <h2 class="section-title">Transparentní ceny</h2>
+            <p class="section-desc">
+                Vyberte si plán, který vyhovuje vaší praxi. Žádné skryté poplatky, žádné počítání tokenů.
+            </p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card animate-in">
+                <div class="pricing-name">Bezplatná zkušební verze</div>
+                <div class="pricing-desc">Vyhodnoťte možnosti umělé inteligence LexSuite s omezeným přístupem.</div>
+                <div class="pricing-price">
+                    <span class="currency">0</span> liber<span class="period">/měsíc</span>
+                </div>
+                <ul class="pricing-features">
+                    <li>3 úkoly denně</li>
+                    <li>15 úkolů týdně</li>
+                    <li>Přístup ke všem modulům</li>
+                    <li>Výběr jurisdikce</li>
+                    <li>Standardní kvalita odezvy</li>
+                </ul>
+                <a href="#" class="btn btn-secondary">
+                    Zahájit bezplatnou zkušební verzi
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="pricing-card popular animate-in delay-1">
+                <div class="pricing-name">Sólový plán</div>
+                <div class="pricing-desc">Plný přístup pro jednotlivé právníky.</div>
+                <div class="pricing-price">
+                    <span class="currency">400</span> liber<span class="period">/měsíc</span>
+                </div>
+                <ul class="pricing-features">
+                    <li>Neomezené úkoly</li>
+                    <li>Všech sedm modulů</li>
+                    <li>Prioritní zpracování</li>
+                    <li>Pokročilé předvolby kreslení</li>
+                    <li>Uchovávání historie relací</li>
+                    <li>Podpora e-mailem</li>
+                </ul>
+                <a href="#" class="btn btn-primary">
+                    Začít
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="pricing-card animate-in delay-2">
+                <div class="pricing-name">Profesionální plán</div>
+                <div class="pricing-desc">Pokročilé funkce pro náročné postupy.</div>
+                <div class="pricing-price">
+                    <span class="currency">1 200</span> GBP<span class="period">/měsíc</span>
+                </div>
+                <ul class="pricing-features">
+                    <li>Všechno v Solo</li>
+                    <li>Sdílení záležitostí týmu</li>
+                    <li>Administrativní kontroly</li>
+                    <li>Analýza užívání</li>
+                    <li>Prioritní podpora</li>
+                    <li>Vlastní nástupní systém</li>
+                </ul>
+                <a href="#" class="btn btn-secondary">
+                    Začít
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+            <div class="pricing-card animate-in delay-3">
+                <div class="pricing-name">Pevný plán</div>
+                <div class="pricing-desc">Vhodné pro malé i velké firmy se 3 a více uživateli a velkým počtem zaměstnanců.</div>
+                <div class="pricing-price" style="font-size: 1.75rem;">
+                    Kontaktujte<br>prodej
+                </div>
+                <ul class="pricing-features">
+                    <li>Vše v Pro verzi</li>
+                    <li>Neomezený počet uživatelských míst</li>
+                    <li>Vyhrazený správce účtu</li>
+                    <li>Vlastní integrace</li>
+                    <li>Pokročilé bezpečnostní kontroly</li>
+                    <li>Dohody o úrovni služeb</li>
+                    <li>Možnosti nasazení v místě instalace</li>
+                </ul>
+                <a href="#" class="btn btn-secondary">
+                    Kontaktujte prodej
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"/>
+                        <polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p class="footer-text">© 2026 Lex Suite AI. Všechna práva vyhrazena.</p>
+    </footer>
+
+    <script>
+        // Intersection Observer for animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(el);
+        });
+
+        // Module tabs interaction
+        document.querySelectorAll('.module-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.module-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar background on scroll
+        const nav = document.querySelector('.nav');
+        let lastScroll = 0;
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > 50) {
+                nav.style.background = 'rgba(10, 10, 10, 0.95)';
+                nav.style.borderBottomColor = 'rgba(38, 38, 38, 0.8)';
+            } else {
+                nav.style.background = 'rgba(10, 10, 10, 0.8)';
+                nav.style.borderBottomColor = 'var(--border)';
+            }
+            lastScroll = currentScroll;
+        });
+    </script>
+</body>
+</html>
